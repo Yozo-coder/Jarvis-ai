@@ -1,0 +1,196 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JARVIS AI</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: #050b16;
+  color: #00d9ff;
+  font-family: Arial, sans-serif;
+  text-align: center;
+  min-height: 100vh;
+  padding: 25px 15px;
+}
+
+h1 {
+  letter-spacing: 8px;
+  margin-top: 35px;
+}
+
+.status {
+  color: #78a9c5;
+  font-size: 13px;
+  letter-spacing: 3px;
+}
+
+.circle {
+  width: 190px;
+  height: 190px;
+  border: 3px solid #00d9ff;
+  border-radius: 50%;
+  margin: 65px auto 35px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 25px #00d9ff,
+              inset 0 0 25px #006b9b;
+  font-size: 25px;
+  animation: glow 2s infinite alternate;
+}
+
+@keyframes glow {
+  from { box-shadow: 0 0 12px #00d9ff; }
+  to { box-shadow: 0 0 35px #00d9ff; }
+}
+
+button {
+  background: transparent;
+  color: #00d9ff;
+  border: 1px solid #00d9ff;
+  border-radius: 25px;
+  padding: 13px 22px;
+  margin: 8px;
+  font-size: 15px;
+}
+
+input {
+  width: 90%;
+  padding: 15px;
+  border-radius: 20px;
+  border: 1px solid #00d9ff;
+  background: #101d30;
+  color: white;
+  margin-top: 20px;
+}
+
+#reply {
+  color: white;
+  margin: 25px auto;
+  max-width: 400px;
+  line-height: 1.6;
+  min-height: 45px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>J.A.R.V.I.S</h1>
+<p class="status" id="status">SYSTEM ONLINE</p>
+
+<div class="circle">JARVIS</div>
+
+<p id="reply">Good evening. All systems are ready.</p>
+
+<input id="command"
+placeholder="Talk to JARVIS..."
+>
+
+<br>
+
+<button onclick="sendCommand()">SEND</button>
+<button onclick="listen()">🎙 SPEAK</button>
+
+<script>
+
+function speak(text) {
+  speechSynthesis.cancel();
+
+  let voice = new SpeechSynthesisUtterance(text);
+  voice.lang = "en-IN";
+  voice.rate = 0.95;
+
+  speechSynthesis.speak(voice);
+}
+
+function sendCommand() {
+  let input = document.getElementById("command");
+  let message = input.value.toLowerCase().trim();
+
+  if (!message) return;
+
+  let answer = "I'm still learning. Please try another command.";
+
+  if (message.includes("hello")) {
+    answer = "Hello! How can I assist you today?";
+  }
+
+  else if (message.includes("your name")) {
+    answer = "I am JARVIS, your personal AI assistant.";
+  }
+
+  else if (message.includes("time")) {
+    answer = "The current time is " +
+      new Date().toLocaleTimeString();
+  }
+
+  else if (message.includes("date")) {
+    answer = "Today is " +
+      new Date().toDateString();
+  }
+
+  else if (message.includes("how are you")) {
+    answer = "All systems are functioning normally.";
+  }
+
+  else if (message.includes("what can you do")) {
+    answer = "I can respond to basic commands, tell you the time and date, and speak to you.";
+  }
+
+  document.getElementById("reply").innerText = answer;
+  speak(answer);
+  input.value = "";
+}
+
+function listen() {
+  const Recognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!Recognition) {
+    document.getElementById("reply").innerText =
+      "Voice recognition is not supported here. Please use text input for now.";
+    return;
+  }
+
+  let recognition = new Recognition();
+  recognition.lang = "en-IN";
+
+  document.getElementById("status").innerText =
+    "LISTENING...";
+
+  recognition.onresult = function(event) {
+    document.getElementById("command").value =
+      event.results[0][0].transcript;
+
+    document.getElementById("status").innerText =
+      "SYSTEM ONLINE";
+
+    sendCommand();
+  };
+
+  recognition.onerror = function() {
+    document.getElementById("status").innerText =
+      "VOICE ERROR - TRY AGAIN";
+  };
+
+  recognition.onend = function() {
+    if (document.getElementById("status").innerText === "LISTENING...") {
+      document.getElementById("status").innerText =
+        "SYSTEM ONLINE";
+    }
+  };
+
+  recognition.start();
+}
+
+</script>
+
+</body>
+</html>
